@@ -483,6 +483,30 @@ select.fi{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=
           </div>
         </div>
 
+        <div class="fg">
+          <label class="fl">거주 지역<span>*</span></label>
+          <div class="btn-group" id="bg-region" style="flex-wrap:wrap">
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">서울</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">부산</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">대구</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">인천</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">광주</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">대전</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">울산</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">세종</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">경기</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">강원</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">충북</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">충남</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">전북</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">전남</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">경북</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">경남</div>
+            <div class="btn-opt" style="min-width:calc(20% - 4px)" onclick="sel(this,'bg-region')">제주</div>
+          </div>
+          <div class="err-msg" id="e-region">거주 지역을 선택해주세요</div>
+        </div>
+
         <div class="form-nav">
           <button class="btn-next" onclick="goStep(2)">다음 →</button>
         </div>
@@ -728,13 +752,14 @@ const PARTNER_CODE = getPartnerCode();
 // ================================================================
 const PARTNER_MAP = {
 
-  'P001': '강동완 (대표)',
-  'P002': '정성원 (본부장)',
-  'P003': '홍길동 (대출상담사)',
+  'P001': '홍길동 (대출모집인)',
+  'P002': '김영희 (대출모집인)',
+  'P003': '박철수 (대출모집인)',
 
   // ↓ 새 파트너는 아래에 추가하세요 ↓
-'P004': '김철수 (대출상담사)',
 
+'P004': '김매화 (대출모집인)',
+'P005': '홍금보 (대출모집인)',
   // ↑ 여기까지 ↑
 
 };
@@ -742,7 +767,7 @@ const PARTNER_NAME = PARTNER_MAP[PARTNER_CODE] || PARTNER_CODE;
 
 // ── 상태
 let state = {
-  name:'', phone:'', age:'', sex:'',
+  name:'', phone:'', age:'', sex:'', region:'',
   insurance:'', needs:[], budget:'', time:'', memo:'',
   partnerCode: PARTNER_CODE,
   partnerName: PARTNER_NAME,
@@ -805,10 +830,13 @@ function validate(step){
     const phone=document.getElementById('f-phone').value.trim();
     const age=document.querySelector('#bg-age .sel');
 
+    const region=document.querySelector('#bg-region .sel');
+
     showErr('e-name', !name);
     showErr('e-phone', !phone||phone.length<12);
     showErr('e-age', !age);
-    if(!name||!phone||phone.length<12||!age) ok=false;
+    showErr('e-region', !region);
+    if(!name||!phone||phone.length<12||!age||!region) ok=false;
 
     if(ok){
       state.name=name;
@@ -816,6 +844,7 @@ function validate(step){
       state.age=age.textContent;
       const sex=document.querySelector('#bg-sex .sel');
       state.sex=sex?sex.textContent:'';
+      state.region=region.textContent;
     }
   }
 
@@ -885,6 +914,7 @@ function showComplete(){
     <div class="cc-row"><span class="cc-k">이름</span><span class="cc-v">${state.name}</span></div>
     <div class="cc-row"><span class="cc-k">연락처</span><span class="cc-v">${state.phone}</span></div>
     <div class="cc-row"><span class="cc-k">연령대</span><span class="cc-v">${state.age}${state.sex?' / '+state.sex:''}</span></div>
+    <div class="cc-row"><span class="cc-k">거주 지역</span><span class="cc-v">${state.region}</span></div>
     <div class="cc-row"><span class="cc-k">관심 보험</span><span class="cc-v">${needs}</span></div>
     <div class="cc-row"><span class="cc-k">현재 보험</span><span class="cc-v">${state.insurance}</span></div>
     <div class="cc-row"><span class="cc-k">월 예산</span><span class="cc-v">${state.budget}</span></div>
@@ -902,20 +932,42 @@ function showComplete(){
 
 // ── 구글 시트 전송 (실제 운영 시 Apps Script URL로 교체)
 function sendToSheet(data){
-  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyyMFDHKrJZ-t8PfudbERARrn8yIMxKbwNgC6tic3wVyr1MlqT72UZI_xo75DRkVqeyUw/exec'; // 여기에 Apps Script URL 입력
-  if(SHEET_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL') return; // 테스트 시 스킵
-  fetch(SHEET_URL, {
-    method:'POST',
-    mode:'no-cors',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({
-      timestamp: new Date().toLocaleString('ko-KR'),
-      ...data,
-      needs: data.needs.join(', '),
-      partnerCode: data.partnerCode,
-      partnerName: data.partnerName
-    })
-  }).catch(()=>{}); // 에러 무시 (no-cors)
+  // =====================================================
+  // ★★★ 구글 앱스스크립트 URL ★★★
+  // 메모장에서 Ctrl+F 로 "앱스스크립트 URL" 검색
+  // YOUR_GOOGLE_APPS_SCRIPT_URL 부분을 실제 URL로 교체
+  // =====================================================
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyyMFDHKrJZ-t8PfudbERARrn8yIMxKbwNgC6tic3wVyr1MlqT72UZI_xo75DRkVqeyUw/exec';
+  // =====================================================
+  // ★★★ URL 입력 끝 ★★★
+  // =====================================================
+
+  if(!SHEET_URL || SHEET_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL'){
+    console.log('⚠️ 앱스스크립트 URL이 입력되지 않았습니다');
+    return;
+  }
+
+  // GET 방식으로 전송 (CORS 문제 없음)
+  const params = new URLSearchParams({
+    timestamp : new Date().toLocaleString('ko-KR'),
+    name      : data.name        || '',
+    phone     : data.phone       || '',
+    age       : data.age         || '',
+    sex       : data.sex         || '',
+    region    : data.region      || '',
+    insurance : data.insurance   || '',
+    needs     : Array.isArray(data.needs) ? data.needs.join(', ') : (data.needs || ''),
+    budget    : data.budget      || '',
+    time      : data.time        || '',
+    memo      : data.memo        || '',
+    partnerCode: data.partnerCode || '직접방문',
+    partnerName: data.partnerName || '직접방문',
+  });
+
+  // 이미지 태그로 전송 (CORS 완전 우회)
+  const img = new Image();
+  img.src = SHEET_URL + '?' + params.toString();
+  console.log('✅ 전송 완료:', img.src);
 }
 
 // ── FAQ 토글
